@@ -1,5 +1,6 @@
 package com.example.thelastone.ui.screens.comp
 
+import android.util.Log  // 👈 加入這行
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -35,7 +36,7 @@ import com.example.thelastone.data.model.PlaceLite
 fun PlaceCard(
     place: PlaceLite,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier,  // ✅ 已經在正確位置
     isSaved: Boolean = false,
     onToggleSave: (() -> Unit)? = null
 ) {
@@ -51,15 +52,26 @@ fun PlaceCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (!place.photoUrl.isNullOrBlank()) {
+                Log.d("PlaceCard", "Loading image: ${place.photoUrl}")  // 現在可以用了
                 AsyncImage(
                     model = place.photoUrl,
                     contentDescription = null,
                     modifier = Modifier
                         .size(72.dp)
                         .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    onLoading = {
+                        Log.d("PlaceCard", "Loading: ${place.photoUrl}")
+                    },
+                    onSuccess = {
+                        Log.d("PlaceCard", "Success: ${place.photoUrl}")
+                    },
+                    onError = { error ->
+                        Log.e("PlaceCard", "Failed to load: ${place.photoUrl}", error.result.throwable)
+                    }
                 )
             } else {
+                Log.w("PlaceCard", "No photo URL for: ${place.name}")
                 Surface(
                     modifier = Modifier
                         .size(72.dp)
@@ -108,13 +120,12 @@ fun PlaceCard(
                 }
             }
 
-            // 尾端愛心（不會覆蓋文字）
             if (onToggleSave != null) {
                 IconButton(
                     onClick = onToggleSave,
                     modifier = Modifier
                         .padding(start = 8.dp)
-                        .size(40.dp) // 提升點擊範圍
+                        .size(40.dp)
                 ) {
                     Icon(
                         imageVector = if (isSaved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,

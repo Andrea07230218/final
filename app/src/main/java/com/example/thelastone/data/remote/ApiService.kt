@@ -11,7 +11,7 @@ import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// ... (GeneralRecommendationResponse 保持不變) ...
+// (GeneralRecommendationResponse - 保持不變)
 @Serializable
 data class GeneralRecommendationResponse(
     val top3: List<Trip>,
@@ -20,7 +20,7 @@ data class GeneralRecommendationResponse(
     val generated_at: String
 )
 
-// ... (ReplaceActivityRequest 保持不變) ...
+// (ReplaceActivityRequest - 保持不變)
 @Serializable
 data class ReplaceActivityRequest(
     val old_activity_id: String,
@@ -34,16 +34,14 @@ data class StartInfoRequest(
     val lng: Double
 )
 
-// 🔽🔽 修正：把被註解掉的欄位加回來！ 🔽🔽
+// 🔽🔽 ‼️ 修正：補齊 Lat/Lng/Weather/MaxResults 欄位 ‼️ 🔽🔽
 @Serializable
 data class AlternativesRequest(
     @SerialName("current_place_id") val currentPlaceId: String,
-    // ‼️ 這些欄位必須存在，Repository 才能傳送資料 ‼️
-    val lat: Double,
-    val lng: Double,
-    val weather: String? = null,
+    val lat: Double, // 👈 必填
+    val lng: Double, // 👈 必填
+    val weather: String? = null, // 👈 必填
     @SerialName("max_results") val maxResults: Int = 10,
-    // page 參數後端沒用到，可以拿掉，或是留著但不傳
     val page: Int = 0
 )
 // 🔼🔼

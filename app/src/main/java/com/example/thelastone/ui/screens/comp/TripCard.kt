@@ -1,6 +1,6 @@
-// 檔案路徑：ui/screens/comp/TripCard.kt
 package com.example.thelastone.ui.screens.comp
 
+import android.util.Log
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,33 +31,53 @@ import java.time.format.DateTimeFormatter
 fun TripCard(
     trip: Trip,
     onClick: () -> Unit,
-    imageUrl: String? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    imageUrl: String? = null
 ) {
+    // 👇 詳細 Log
+    Log.d("TripCard", "════════════════════════")
+    Log.d("TripCard", "Trip: ${trip.name}")
+    Log.d("TripCard", "trip.id: ${trip.id}")
+    Log.d("TripCard", "trip.photoUrl: ${trip.photoUrl}")
+    Log.d("TripCard", "imageUrl param: $imageUrl")
+
+    val finalUrl = imageUrl ?: trip.photoUrl
+    Log.d("TripCard", "Final URL to load: $finalUrl")
+    Log.d("TripCard", "════════════════════════")
+
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.Transparent
-        )
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent)
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // 封面圖
-            if (imageUrl != null && imageUrl.isNotBlank()) {
+            if (!finalUrl.isNullOrBlank()) {
+                Log.d("TripCard", "✅ Attempting to load: $finalUrl")
                 AsyncImage(
-                    model = imageUrl,
+                    model = finalUrl,
                     contentDescription = null,
                     modifier = Modifier
                         .size(72.dp)
                         .clip(RoundedCornerShape(16.dp)),
-                    contentScale = ContentScale.Crop
+                    contentScale = ContentScale.Crop,
+                    onLoading = {
+                        Log.d("TripCard", "⏳ Loading...")
+                    },
+                    onSuccess = {
+                        Log.d("TripCard", "✅ Success!")
+                    },
+                    onError = { error ->
+                        Log.e("TripCard", "❌ Failed: ${error.result.throwable.message}")
+                        error.result.throwable.printStackTrace()
+                    }
                 )
             } else {
+                Log.w("TripCard", "❌ No URL to load")
                 Surface(
                     modifier = Modifier
                         .size(72.dp)
@@ -77,7 +97,6 @@ fun TripCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    // ✅ 這裡的呼叫現在是安全的，因為 trip.startDate 是 String?
                     text = formatDateRange(trip.startDate, trip.endDate),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -89,26 +108,18 @@ fun TripCard(
     }
 }
 
-/**
- * 格式化日期範圍
- * ✅ 修正：函式參數改為可為空 (nullable) 的 String?
- */
-// 🔽🔽 1. 將參數型別改為 String? 🔽🔽
 private fun formatDateRange(start: String?, end: String?): String {
-    // 2. 檢查傳入的值是否為 null 或空白
     if (start.isNullOrBlank() || end.isNullOrBlank()) {
-        return "未指定日期" // 或者回傳 "" (空字串)
+        return "未指定日期"
     }
 
     return try {
-        // 3. 嘗試解析
         val inFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
         val outFmt = DateTimeFormatter.ofPattern("yyyy.MM.dd")
         val s = LocalDate.parse(start, inFmt).format(outFmt)
         val e = LocalDate.parse(end, inFmt).format(outFmt)
         "$s – $e"
     } catch (_: Exception) {
-        // 4. 如果解析失敗，直接回傳原始文字 (現在是安全的)
         "$start – $end"
     }
 }

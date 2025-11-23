@@ -1,3 +1,4 @@
+// 檔案路徑：ui/screens/explore/TripsSection.kt
 package com.example.thelastone.ui.screens.explore
 
 import androidx.compose.foundation.background
@@ -65,7 +66,10 @@ fun TripsSection(
             }
             return
         }
-        val pageCount = remember(trips, itemsPerPage) { maxOf(1, ceil(trips.size / itemsPerPage.toFloat()).toInt()) }
+
+        val pageCount = remember(trips, itemsPerPage) {
+            maxOf(1, ceil(trips.size / itemsPerPage.toFloat()).toInt())
+        }
         val pagerState = rememberPagerState(pageCount = { pageCount })
 
         LaunchedEffect(pageCount, autoScroll, autoScrollMillis) {
@@ -82,18 +86,35 @@ fun TripsSection(
         HorizontalPager(
             state = pagerState,
             pageSize = PageSize.Fill,
-            flingBehavior = PagerDefaults.flingBehavior(state = pagerState, pagerSnapDistance = PagerSnapDistance.atMost(1)),
-            pageNestedScrollConnection = PagerDefaults.pageNestedScrollConnection(pagerState, Orientation.Horizontal),
+            flingBehavior = PagerDefaults.flingBehavior(
+                state = pagerState,
+                pagerSnapDistance = PagerSnapDistance.atMost(1)
+            ),
+            pageNestedScrollConnection = PagerDefaults.pageNestedScrollConnection(
+                pagerState,
+                Orientation.Horizontal
+            ),
             modifier = Modifier.fillMaxWidth()
         ) { page ->
             val start = page * itemsPerPage
             val end = minOf(start + itemsPerPage, trips.size)
             val slice = trips.subList(start, end)
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 slice.forEach { trip ->
-                    TripCard(trip = trip, onClick = { onTripClick(trip.id) }, imageUrl = null, modifier = Modifier.fillMaxWidth())
+                    TripCard(
+                        trip = trip,
+                        onClick = { onTripClick(trip.id) },
+                        imageUrl = trip.photoUrl,  // 👈 修正：使用 trip.photoUrl
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
-                repeat(itemsPerPage - slice.size) { Spacer(Modifier.height(0.dp)) }
+                repeat(itemsPerPage - slice.size) {
+                    Spacer(Modifier.height(0.dp))
+                }
             }
         }
 
